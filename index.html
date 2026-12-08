@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Печати ниндзя</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080c; --panel:#0f121a; --card:#161a25; --line:rgba(255,255,255,.08);
+  --text:#eef0f6; --muted:#8a92a6; --fire:#ff7a1a; --blue:#55c8ff; --ok:#6be39a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{display:flex;height:100vh;height:100dvh}
+#stage{position:relative;flex:1;min-width:0;background:#000;overflow:hidden}
+#view{position:absolute;inset:0;display:block}
+#cam{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+#panel{width:380px;flex:none;overflow-y:auto;background:var(--panel);border-left:1px solid var(--line);padding:18px 16px 28px}
+@media (max-width:820px){
+  body{flex-direction:column}
+  #stage{flex:none;height:56dvh}
+  #panel{width:auto;flex:1;border-left:0;border-top:1px solid var(--line);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  #banner{top:calc(5% + env(safe-area-inset-top))}
+}
+h1{font-size:20px;margin:0 0 4px;font-weight:800;letter-spacing:.3px}
+.sub{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.45}
+section{margin-top:16px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:600}
+.now{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+#nowKanji{font-family:"Yuji Syuku",serif;font-size:46px;line-height:1;width:58px;text-align:center;color:var(--fire)}
+#nowName{font-weight:600;font-size:17px}
+#nowHands{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.4}
+.chain{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#222838;border-radius:9px;padding:5px 9px;font-size:13px;animation:pop .25s ease-out}
+.chip b{font-family:"Yuji Syuku",serif;font-weight:400;font-size:18px;color:var(--fire)}
+.chain .empty{color:var(--muted);font-size:13px;align-self:center;padding-left:4px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+button{font:inherit;color:inherit}
+.btn-s{background:#222838;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;text-transform:none;letter-spacing:0}
+.btn-s:hover{background:#2c3447}
+.tog{display:inline-flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:13px;color:var(--text);cursor:pointer}
+.jutsu{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.jutsu.near{border-color:rgba(255,122,26,.55)}
+.jutsu .t{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
+.jutsu .who{color:var(--muted);font-weight:400;font-size:12.5px}
+.grp{font-size:12px;color:var(--text);font-weight:800;margin:12px 0 6px;letter-spacing:.5px}
+.grp:first-child{margin-top:0}
+.jutsu .ru{font-weight:600;font-size:15px}
+.jutsu .k{font-family:"Yuji Syuku",serif;color:var(--muted);font-size:14px;white-space:nowrap}
+.jutsu .seq{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.jutsu .s{font-family:"Yuji Syuku",serif;font-size:15px;background:#1f2432;border-radius:7px;padding:2px 7px;color:#aab2c6}
+.jutsu .s small{font-family:Rubik,sans-serif;font-size:11px;margin-left:3px;color:var(--muted)}
+.jutsu .s.on{background:var(--fire);color:#1a0d02}
+.jutsu .s.on small{color:#3a1a04}
+.jutsu .hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seal{display:flex;flex-direction:column;gap:5px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 9px 10px;cursor:pointer}
+.seal:hover{border-color:rgba(255,122,26,.5)}
+.seal.hit{border-color:var(--fire);box-shadow:0 0 0 1px var(--fire) inset}
+.seal svg{width:100%;height:80px;background:#1d2230;border-radius:8px;display:block}
+.seal .nm{font-weight:600;font-size:13.5px}
+.seal .nm b{font-family:"Yuji Syuku",serif;font-weight:400;font-size:19px;color:var(--fire);margin-right:3px}
+.seal .nm em{font-style:normal;color:var(--muted);font-weight:400;font-size:12px;margin-left:4px}
+.seal .how{font-size:12px;color:#c3c9d8;line-height:1.4}
+.jutsu{cursor:pointer}
+.jutsu:hover{border-color:rgba(255,255,255,.2)}
+.jutsu.sel{border-color:var(--fire);background:#1d1813}
+.jutsu .learn{font-size:11.5px;color:var(--fire);margin-top:6px;display:none}
+.jutsu.sel .learn{display:block}
+.tips{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+/* on-screen coach */
+#coach{position:absolute;left:16px;bottom:16px;width:min(360px,calc(100% - 32px));background:rgba(10,12,18,.8);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 12px 11px;z-index:2}
+#coach .c-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+#coach .c-top b{color:var(--fire);font-weight:600}
+#coach .c-body{display:flex;gap:10px;align-items:center;margin-top:7px}
+#cPic svg{width:118px;height:94px;display:block;background:rgba(255,255,255,.06);border-radius:10px}
+#cName{font-weight:600;font-size:16px}
+#cName b{font-family:"Yuji Syuku",serif;font-weight:400;font-size:24px;color:var(--fire);margin-right:4px}
+#cHow{font-size:12.5px;color:#d3d8e4;line-height:1.4;margin-top:2px}
+#cFb{margin-top:8px;font-size:13.5px;font-weight:600;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.07)}
+#cFb.ok{background:rgba(107,227,154,.18);color:#8ff0b4}
+#cFb.warn{background:rgba(255,170,60,.15);color:#ffc37a}
+@media (max-width:820px){
+  #cPic svg{width:86px;height:70px}
+  #cHow{font-size:11.5px}
+  #coach{left:10px;bottom:10px;width:calc(100% - 20px);padding:8px 10px}
+}
+.small{font-size:12.5px;color:var(--muted);line-height:1.45;margin:8px 0 0}
+.opts{display:flex;gap:16px;flex-wrap:wrap}
+/* overlays on stage */
+#banner{position:absolute;left:0;right:0;top:7%;text-align:center;pointer-events:none;opacity:0;padding:0 16px}
+#banner.show{animation:banner 3.2s ease-out forwards}
+#banner .bk{font-family:"Yuji Syuku",serif;font-size:clamp(34px,6.5vw,82px);line-height:1.1;color:#fff;
+  text-shadow:0 0 18px var(--glow,#ff7a1a),0 0 40px var(--glow,#ff7a1a),0 3px 0 #000}
+#banner .br{font-size:clamp(14px,2vw,22px);font-weight:600;margin-top:6px;letter-spacing:.5px;text-shadow:0 2px 6px #000}
+#banner .bru{font-size:clamp(13px,1.6vw,17px);color:#dfe3ee;margin-top:2px;text-shadow:0 2px 6px #000}
+@keyframes banner{0%{opacity:0;transform:scale(1.35)}10%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+#flash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:"Yuji Syuku",serif;font-size:clamp(90px,18vw,220px);color:#fff;opacity:0;pointer-events:none;
+  text-shadow:0 0 30px rgba(255,140,40,.9),0 0 70px rgba(255,90,0,.6)}
+#flash.show{animation:flash .7s ease-out forwards}
+@keyframes flash{0%{opacity:.95;transform:translate(-50%,-50%) scale(.7)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
+#hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(0,0,0,.55);backdrop-filter:blur(6px);border:1px solid var(--line);
+  padding:7px 14px;border-radius:999px;font-size:13.5px;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+#start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#1a1208 0%,#07080c 70%);z-index:5;padding:16px}
+#start .box{max-width:440px;text-align:center}
+#start .big{font-family:"Yuji Syuku",serif;font-size:72px;color:var(--fire);text-shadow:0 0 30px rgba(255,120,30,.6);line-height:1}
+#start h2{margin:12px 0 8px;font-size:24px}
+#start p{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 18px}
+.btn{background:var(--fire);color:#1a0d02;border:0;border-radius:12px;padding:13px 22px;font-weight:800;font-size:16px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn2{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:14px;cursor:pointer;margin-top:10px}
+#status{margin-top:14px;font-size:13px;color:var(--muted);min-height:18px}
+#status.err{color:#ff8a8a}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view"></canvas>
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="flash"></div>
+  <div id="banner"><div class="bk"></div><div class="br"></div><div class="bru"></div></div>
+  <div id="hint">Покажите руки в камеру</div>
+  <div id="coach">
+    <div class="c-top"><span>Следующая: <b id="cTitle"></b></span><span id="cStep"></span></div>
+    <div class="c-body"><div id="cPic"></div><div><div id="cName"></div><div id="cHow"></div></div></div>
+    <div id="cFb"></div>
+  </div>
+  <div id="start">
+    <div class="box">
+      <div class="big">印</div>
+      <h2>Печати ниндзя</h2>
+      <p>Камера смотрит на ваши руки и узнаёт печати. Сложите печати из «Наруто» — огненный шар, Чидори, клоны, Расенган, призыв. Или жесты из «Магической битвы» — расширение территории Годжо и Сукуны, Пустотный пурпур, Чёрная вспышка.</p>
+      <button class="btn" id="go" disabled>Загрузка…</button><br>
+      <button class="btn2" id="nocam">Без камеры — вводить печати кнопками</button>
+      <div id="status">Загружаю распознавание рук…</div>
+    </div>
+  </div>
+</div>
+
+<aside id="panel">
+  <h1>Печати ниндзя</h1>
+  <p class="sub">Нажмите на технику — внизу экрана появится подсказка: какую печать складывать и что поправить. Держите печать, пока кольцо вокруг рук не станет зелёным.</p>
+
+  <div class="now">
+    <div id="nowKanji">—</div>
+    <div><div id="nowName">Нет печати</div><div id="nowHands">Рук не видно</div></div>
+  </div>
+
+  <section>
+    <div class="sec-h"><span>Цепочка</span><button class="btn-s" id="clear">Сбросить</button></div>
+    <div id="chain" class="chain"></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><span>Техники</span><label class="tog"><input type="checkbox" id="easy" checked> Короткие цепочки</label></div>
+    <div id="jutsuList"></div>
+  </section>
+
+  <section>
+    <div class="sec-h"><span>Как складывать печати</span></div>
+    <p class="small tips">Руки — на уровне груди, ладонями к камере, на расстоянии вытянутой руки. Пальцы не сплетайте: камера должна видеть каждый палец. Неважно, какая рука левая, а какая правая.</p>
+    <div id="sealGrid" class="grid"></div>
+    <p class="small">Настоящие печати из аниме — это сплетённые пальцы, камера их почти не видит. Поэтому каждая печать здесь упрощена до понятной формы рук. Нажмите на печать, чтобы ввести её вручную.</p>
+  </section>
+
+  <section>
+    <div class="sec-h"><span>Жесты «Магической битвы»</span></div>
+    <div id="jjkGrid" class="grid"></div>
+    <p class="small">Без камеры: V — Безграничная пустота, S — Злобное святилище, P — Пустотный пурпур, B — Чёрная вспышка.</p>
+  </section>
+
+  <section class="opts">
+    <label class="tog"><input type="checkbox" id="coachTog" checked> Подсказка на экране</label>
+    <label class="tog"><input type="checkbox" id="skel" checked> Скелет рук</label>
+    <label class="tog"><input type="checkbox" id="snd" checked> Звук</label>
+  </section>
+</aside>
+
+<script type="module">
+import { FilesetResolver, HandLandmarker, ImageSegmenter }
+  from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const HAND_MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+const SEG_MODEL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
+
+/* ---------------- data ---------------- */
+const SEALS = {
+  rat:    {k:'子', ru:'Крыса',    jp:'Ne',      how:'Одна рука — только указательный вверх. Другая — указательный и средний вверх. Руки рядом.'},
+  ox:     {k:'丑', ru:'Бык',      jp:'Ushi',    how:'Одна рука — раскрытая ладонь. Другая — указательный и средний вверх, остальные прижаты.'},
+  tiger:  {k:'寅', ru:'Тигр',     jp:'Tora',    how:'Обе руки: указательный и средний вверх, остальные прижаты. Руки рядом, пальцы смотрят вверх.'},
+  hare:   {k:'卯', ru:'Заяц',     jp:'U',       how:'Одна рука — только указательный вверх. Другая — кулак рядом.'},
+  dragon: {k:'辰', ru:'Дракон',   jp:'Tatsu',   how:'Одна рука — «буква L»: указательный вверх, большой в сторону. Другая — кулак.'},
+  snake:  {k:'巳', ru:'Змея',     jp:'Mi',      how:'Обе руки сожмите в кулаки и прижмите друг к другу.'},
+  horse:  {k:'午', ru:'Лошадь',   jp:'Uma',     how:'Обе руки — «буква L». Сведите большие пальцы вместе, чтобы вышел треугольник.'},
+  ram:    {k:'未', ru:'Баран',    jp:'Hitsuji', how:'Одна рука — указательный и средний вверх. Другая — кулак рядом.'},
+  monkey: {k:'申', ru:'Обезьяна', jp:'Saru',    how:'Обе ладони раскрыты, пальцы вверх, руки рядом — как в молитве.'},
+  bird:   {k:'酉', ru:'Птица',    jp:'Tori',    how:'Обе руки — только указательные пальцы вверх, руки рядом.'},
+  dog:    {k:'戌', ru:'Собака',   jp:'Inu',     how:'Раскрытая ладонь пальцами вбок лежит сверху, другая рука — кулак под ней.'},
+  boar:   {k:'亥', ru:'Кабан',    jp:'I',       how:'Обе ладони раскрыты и повёрнуты пальцами вбок, одна над другой.'},
+  cross:  {k:'十', ru:'Крест',    jp:'Jūji',    how:'Обе руки — указательный и средний. Одну держите вертикально, другую поверните боком и положите поперёк.'},
+  shrine: {k:'閻', ru:'Печать Эмма-тэн', jp:'Enmaten', how:'Обе руки «коза» 🤘: указательный и мизинец вытянуты, средний и безымянный прижаты. Сведите руки вместе.'},
+  purple: {k:'茈', ru:'Синий + красный', jp:'Ao + Aka', how:'Одна рука — только указательный ☝️ (синий). Другая — «буква L» (красный). Сведите их вместе.'},
+};
+const SEAL_ORDER = ['rat','ox','tiger','hare','dragon','snake','horse','ram','monkey','bird','dog','boar','cross'];
+
+const JUTSUS = [
+  {id:'fireball', anime:'naruto', k:'火遁・豪火球の術', ro:'Katon: Gōkakyū no Jutsu', ru:'Великий огненный шар', glow:'#ff6a00',
+    full:['snake','ram','monkey','boar','horse','tiger'], easy:['horse','tiger']},
+  {id:'phoenix', anime:'naruto', k:'火遁・鳳仙火の術', ro:'Katon: Hōsenka no Jutsu', ru:'Огни феникса', glow:'#ff8a1a',
+    full:['rat','tiger','dog','ox','hare','tiger'], easy:['hare','tiger']},
+  {id:'summon', anime:'naruto', k:'口寄せの術', ro:'Kuchiyose no Jutsu', ru:'Техника призыва', glow:'#7cff6b',
+    full:['boar','dog','bird','monkey','ram'], easy:['monkey','ram']},
+  {id:'chidori', anime:'naruto', k:'千鳥', ro:'Chidori', ru:'Тысяча птиц', glow:'#4fc3ff',
+    full:['ox','hare','monkey'], easy:['hare','monkey']},
+  {id:'clone', anime:'naruto', k:'影分身の術', ro:'Kage Bunshin no Jutsu', ru:'Теневые клоны', glow:'#c9d2ff',
+    full:['cross'], easy:['cross']},
+  {id:'rasengan', anime:'naruto', k:'螺旋丸', ro:'Rasengan', ru:'Вихревой шар', glow:'#55c8ff',
+    special:true, pic:'rasengan', gest:'🖐 Одна ладонь',
+    how:'Покажите одну раскрытую ладонь (вторую руку уберите из кадра) и держите 1 секунду. Сожмите кулак — шар исчезнет.'},
+  {id:'void', anime:'jjk', who:'Годжо', k:'領域展開・無量空処', ro:'Ryōiki Tenkai: Muryōkūsho', ru:'Расширение территории: Безграничная пустота',
+    short:'Безграничная пустота', glow:'#9d7bff', special:true, pic:'void', gest:'🤞 Скрещённые пальцы',
+    how:'Одна рука: указательный и средний вверх, средний положите поверх указательного — крестиком. Держите 1 секунду.'},
+  {id:'shrine', anime:'jjk', who:'Сукуна', k:'領域展開・伏魔御廚子', ro:'Ryōiki Tenkai: Fukuma Mizushi', ru:'Расширение территории: Злобное святилище',
+    short:'Злобное святилище', glow:'#ff2a2a', full:['shrine'], easy:['shrine']},
+  {id:'purple', anime:'jjk', who:'Годжо', k:'虚式「茈」', ro:'Kyoshiki: Murasaki', ru:'Пустотный пурпур', glow:'#b44dff',
+    full:['purple'], easy:['purple']},
+  {id:'kokusen', anime:'jjk', who:'Юдзи', k:'黒閃', ro:'Kokusen', ru:'Чёрная вспышка', glow:'#ff1e3c',
+    special:true, pic:'kokusen', gest:'✊ Удар кулаком', how:'Сожмите кулак и резко ударьте им в сторону камеры.'},
+];
+const JJK_GUIDE = [
+  {id:'void', k:'無', ru:'Скрещённые пальцы', sub:'Годжо'},
+  {id:'shrine', k:'閻', ru:'Печать Эмма-тэн', sub:'Сукуна'},
+  {id:'purple', k:'茈', ru:'Синий + красный', sub:'Годжо'},
+  {id:'kokusen', k:'黒', ru:'Удар кулаком', sub:'Юдзи'},
+];
+const SHAPE_LABEL = {F:'✊ кулак', V:'✌️ два пальца', P:'☝️ указательный', L:'L уголок', O:'🖐 ладонь', H:'🤘 коза', X:'🤞 крестик'};
+const SHAPE_HOW = {F:'кулак ✊', V:'указательный и средний вверх ✌️', P:'только указательный ☝️', L:'«буква L» (указательный + большой)',
+  O:'раскрытая ладонь 🖐', H:'«коза» 🤘 (указательный + мизинец)', X:'скрещённые пальцы 🤞'};
+const REQ = {rat:['P','V'], ox:['O','V'], tiger:['V','V'], hare:['P','F'], dragon:['L','F'], snake:['F','F'], horse:['L','L'], ram:['V','F'],
+  monkey:['O','O'], bird:['P','P'], dog:['O','F'], boar:['O','O'], cross:['V','V'], shrine:['H','H'], purple:['P','L']};
+
+/* ---------------- dom ---------------- */
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), canvas = $('#view'), ctx = canvas.getContext('2d'), video = $('#cam');
+const ui = {
+  nowKanji: $('#nowKanji'), nowName: $('#nowName'), nowHands: $('#nowHands'),
+  chain: $('#chain'), jutsuList: $('#jutsuList'), sealGrid: $('#sealGrid'),
+  easy: $('#easy'), skel: $('#skel'), snd: $('#snd'), hint: $('#hint'),
+  banner: $('#banner'), flash: $('#flash'), start: $('#start'), go: $('#go'), nocam: $('#nocam'), status: $('#status'),
+  coach: $('#coach'), cTitle: $('#cTitle'), cStep: $('#cStep'), cPic: $('#cPic'), cName: $('#cName'), cHow: $('#cHow'), cFb: $('#cFb'),
+  coachTog: $('#coachTog'), jjkGrid: $('#jjkGrid'),
+};
+
+let W = 0, H = 0, DPR = 1;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = stage.clientWidth; H = stage.clientHeight;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+}
+addEventListener('resize', resize); resize();
+
+/* cover-fit of the mirrored video into the stage */
+const cov = {ox:0, oy:0, dw:1, dh:1};
+function computeCover(){
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+  const s = Math.max(W / vw, H / vh);
+  cov.dw = vw * s; cov.dh = vh * s; cov.ox = (W - cov.dw) / 2; cov.oy = (H - cov.dh) / 2;
+}
+
+/* ---------------- math ---------------- */
+const TAU = Math.PI * 2;
+const sub3 = (a,b) => ({x:a.x-b.x, y:a.y-b.y, z:(a.z||0)-(b.z||0)});
+const len3 = v => Math.hypot(v.x, v.y, v.z);
+const d3 = (a,b) => len3(sub3(a,b));
+const cos3 = (a,b) => (a.x*b.x + a.y*b.y + a.z*b.z) / (len3(a)*len3(b) || 1);
+const d2 = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
+const lerp = (a,b,t) => a + (b-a)*t;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const rnd = (a,b) => a + Math.random()*(b-a);
+const easeOut = t => 1 - Math.pow(1-t, 3);
+const easeBack = t => { const c = 1.7; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
+
+/* ---------------- hand analysis ---------------- */
+const FINGERS = [['index',[5,6,7,8]],['middle',[9,10,11,12]],['ring',[13,14,15,16]],['pinky',[17,18,19,20]]];
+const CONN = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+
+function analyzeHand(wl, pts){
+  const ext = {};
+  for (const [name,[m,p,,t]] of FINGERS){
+    const straight = cos3(sub3(wl[p],wl[m]), sub3(wl[t],wl[p]));
+    const far = d3(wl[0],wl[t]) > d3(wl[0],wl[p]) * 1.08;
+    ext[name] = straight > 0.45 && far;
+  }
+  const palmW = d3(wl[0], wl[5]) || 1;
+  const thumbRatio = d3(wl[4], wl[5]) / palmW;
+  const thumbStraight = cos3(sub3(wl[3],wl[2]), sub3(wl[4],wl[3]));
+  const thumbOut = thumbRatio > 0.6 && thumbStraight > 0.2;
+  const n = (ext.index?1:0)+(ext.middle?1:0)+(ext.ring?1:0)+(ext.pinky?1:0);
+  let shape = null;
+  if (n === 0) shape = 'F';
+  else if (ext.index && !ext.middle && !ext.ring && !ext.pinky) shape = thumbOut ? 'L' : 'P';
+  else if (ext.index && ext.middle && !ext.ring && !ext.pinky) shape = fingersCrossed(pts) ? 'X' : 'V';
+  else if (ext.index && ext.pinky && !ext.middle && !ext.ring) shape = 'H';
+  else if (n >= 3) shape = 'O';
+  // main direction on screen
+  const a = (shape === 'O' || shape === 'F' || !shape) ? pts[0] : pts[5];
+  const b = (shape === 'O' || shape === 'F' || !shape) ? pts[9] : pts[8];
+  const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx,dy) || 1;
+  const vertScore = (Math.abs(dy) - Math.abs(dx)) / L; // >0 vertical, <0 horizontal
+  const ids = [0,5,9,13,17];
+  const center = {x: ids.reduce((s,i)=>s+pts[i].x,0)/5, y: ids.reduce((s,i)=>s+pts[i].y,0)/5};
+  const size = d2(pts[0], pts[9]);
+  return {shape, vertScore, center, size, ext, thumbOut};
+}
+
+/* index and middle tips swapped sides compared with their knuckles = fingers crossed */
+function fingersCrossed(pts){
+  const bx = (pts[5].x + pts[9].x)/2, by = (pts[5].y + pts[9].y)/2;
+  const tx = (pts[8].x + pts[12].x)/2, ty = (pts[8].y + pts[12].y)/2;
+  let ux = tx - bx, uy = ty - by; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+  const px = -uy, py = ux;
+  const sM = (pts[5].x - pts[9].x)*px + (pts[5].y - pts[9].y)*py;
+  const sT = (pts[8].x - pts[12].x)*px + (pts[8].y - pts[12].y)*py;
+  return Math.sign(sM) !== Math.sign(sT) && Math.abs(sT) > d2(pts[0], pts[9]) * 0.03;
+}
+
+let hands = [];
+function processHands(res){
+  const out = [];
+  const L = res.landmarks || [], WL = res.worldLandmarks || [];
+  for (let i = 0; i < L.length; i++){
+    const lm = L[i], wl = WL[i] && WL[i].length ? WL[i] : lm;
+    const pts = lm.map(p => ({x: cov.ox + (1 - p.x) * cov.dw, y: cov.oy + p.y * cov.dh}));
+    out.push(Object.assign({pts}, analyzeHand(wl, pts)));
+  }
+  return out;
+}
+
+let sealHint = '';
+let pairPos = null;
+function classifySeal(hs){
+  sealHint = '';
+  if (hs.length === 0){ sealHint = 'Покажите руки в камеру'; return null; }
+  if (hs.length === 1){
+    const s = hs[0].shape;
+    sealHint = s === 'O' ? 'Одна ладонь — держите, заряжается Расенган'
+      : (s === 'X' || s === 'V') ? 'Держите — раскрывается территория…'
+      : s === 'F' ? 'Кулак — ударьте в камеру для Чёрной вспышки' : 'Нужны обе руки';
+    return null;
+  }
+  const [a,b] = hs;
+  if (!a.shape || !b.shape){ sealHint = 'Не понял форму руки — чётче пальцы'; return null; }
+  // crossed fingers count as "two fingers" inside two-hand seals
+  const sa = a.shape === 'X' ? 'V' : a.shape, sb = b.shape === 'X' ? 'V' : b.shape;
+  const sz = (a.size + b.size) / 2;
+  const dist = d2(a.center, b.center);
+  pairPos = {x:(a.center.x+b.center.x)/2, y:(a.center.y+b.center.y)/2, sz};
+  if (dist > sz * 2.8){ sealHint = 'Сведите руки ближе друг к другу'; return null; }
+  const pair = [sa, sb].sort().join('');
+  switch (pair){
+    case 'FF': return 'snake';
+    case 'VV': return (Math.sign(a.vertScore) !== Math.sign(b.vertScore) && Math.abs(a.vertScore - b.vertScore) > 0.6) ? 'cross' : 'tiger';
+    case 'FV': return 'ram';
+    case 'LL': return 'horse';
+    case 'OO': return (a.vertScore + b.vertScore) > 0 ? 'monkey' : 'boar';
+    case 'FO': return 'dog';
+    case 'OV': return 'ox';
+    case 'FP': return 'hare';
+    case 'PP': return 'bird';
+    case 'FL': return 'dragon';
+    case 'PV': return 'rat';
+    case 'HH': return 'shrine';
+    case 'LP': return 'purple';
+  }
+  sealHint = 'Такой печати нет — сверьтесь со списком';
+  return null;
+}
+
+/* ---------------- seal chain ---------------- */
+const HOLD = 300, CHAIN_TIMEOUT = 6000;
+let cand = null, candSince = 0, candLast = 0, heldLock = null;
+let chain = [], lastAddAt = 0;
+
+function updateSeal(seal, now){
+  if (seal === null && cand !== null && now - candLast < 160) return; // tolerate 1-2 bad frames
+  if (seal !== cand){
+    cand = seal; candSince = now; candLast = now;
+    if (heldLock && seal !== heldLock) heldLock = null;
+    return;
+  }
+  candLast = now;
+  if (!seal || seal === heldLock) return;
+  if (now - candSince >= HOLD && seal !== chain[chain.length-1]) addSeal(seal, false);
+}
+
+function holdProgress(now){
+  if (!cand || cand === heldLock) return 0;
+  if (cand === chain[chain.length-1]) return 1;
+  return clamp((now - candSince) / HOLD, 0, 1);
+}
+
+function seqOf(j){ return ui.easy.checked ? j.easy : j.full; }
+
+function matchSpan(seq){
+  let i = chain.length - 1, j = seq.length - 1;
+  if (i < 0 || chain[i] !== seq[j]) return -1;
+  while (i >= 0){
+    if (chain[i] === seq[j]) j--;
+    if (j < 0) return chain.length - i;
+    i--;
+  }
+  return -1;
+}
+function progressOf(seq){
+  // greedy in-order prefix match over the current chain
+  let k = 0;
+  for (const s of chain){ if (s === seq[k]) k++; if (k === seq.length) break; }
+  return k;
+}
+
+function addSeal(id, manual){
+  const now = performance.now();
+  chain.push(id); if (chain.length > 14) chain.shift();
+  lastAddAt = now;
+  sfx.tick();
+  showFlash(SEALS[id].k);
+  markSealCard(id);
+  if (!manual && pairPos) lastSealPos = {...pairPos};
+  if (manual) lastSealPos = null;
+  // find best jutsu
+  let best = null, bestScore = Infinity;
+  for (const j of JUTSUS){
+    if (!j.full) continue;
+    const seq = seqOf(j);
+    const span = matchSpan(seq);
+    if (span < 0) continue;
+    const gaps = span - seq.length;
+    if (gaps > seq.length + 1) continue;
+    const score = gaps * 10 - seq.length;
+    if (score < bestScore){ bestScore = score; best = j; }
+  }
+  renderChain(); renderJutsus();
+  if (best){
+    heldLock = manual ? null : id;
+    setTimeout(() => { chain = []; renderChain(); renderJutsus(); }, 700);
+    castJutsu(best.id);
+  }
+}
+
+/* ---------------- audio ---------------- */
+let AC = null, master = null, NB = null;
+function audioInit(){
+  if (AC) return;
+  try{
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 0.7; master.connect(AC.destination);
+    NB = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+    const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+  }catch(e){ AC = null; }
+}
+const soundOn = () => AC && ui.snd.checked;
+function noise(dur, o = {}){
+  if (!soundOn()) return null;
+  const t = AC.currentTime + (o.delay || 0);
+  const src = AC.createBufferSource(); src.buffer = NB; src.loop = true;
+  const f = AC.createBiquadFilter(); f.type = o.type || 'lowpass'; f.Q.value = o.q || 1;
+  f.frequency.setValueAtTime(o.f0 || 1000, t); f.frequency.exponentialRampToValueAtTime(o.f1 || o.f0 || 1000, t + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(o.gain || 0.5, t + (o.attack || 0.01));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + dur + 0.05);
+  return {src, g, f};
+}
+function tone(f0, f1, dur, o = {}){
+  if (!soundOn()) return;
+  const t = AC.currentTime + (o.delay || 0);
+  const osc = AC.createOscillator(); osc.type = o.type || 'sine';
+  osc.frequency.setValueAtTime(f0, t); osc.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(o.gain || 0.3, t + (o.attack || 0.01));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g).connect(master); osc.start(t); osc.stop(t + dur + 0.05);
+}
+const sfx = {
+  tick(){ noise(0.07,{type:'bandpass',f0:2400,f1:1600,q:5,gain:0.9,attack:0.002}); tone(1200,700,0.09,{type:'triangle',gain:0.08}); },
+  poof(){ noise(0.6,{type:'lowpass',f0:3500,f1:150,gain:0.8}); },
+  fire(){ noise(3.0,{type:'lowpass',f0:700,f1:250,gain:1.0,attack:0.3}); noise(2.6,{type:'bandpass',f0:2600,f1:900,q:0.7,gain:0.3,attack:0.15}); tone(80,35,2.6,{type:'sawtooth',gain:0.22,attack:0.2}); },
+  phoenix(){ for (let i = 0; i < 7; i++){ noise(0.7,{type:'bandpass',f0:1800,f1:400,q:1,gain:0.5,delay:i*0.12}); } tone(70,40,1.6,{type:'sawtooth',gain:0.15}); },
+  boom(){ tone(110,32,1.4,{gain:1.0}); noise(1.2,{type:'lowpass',f0:1500,f1:80,gain:0.8}); },
+  chidori(dur){
+    if (!soundOn()) return;
+    const t = AC.currentTime;
+    const src = AC.createBufferSource(); src.buffer = NB; src.loop = true;
+    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3800; bp.Q.value = 2.5;
+    const am = AC.createGain(); am.gain.value = 0.5;
+    const lfo = AC.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 26;
+    const lfoG = AC.createGain(); lfoG.gain.value = 0.5; lfo.connect(lfoG).connect(am.gain);
+    const lfo2 = AC.createOscillator(); lfo2.frequency.value = 9;
+    const l2g = AC.createGain(); l2g.gain.value = 1600; lfo2.connect(l2g).connect(bp.frequency);
+    const env = AC.createGain(); env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(0.6, t + 0.15);
+    env.gain.setValueAtTime(0.6, t + dur - 0.5); env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp).connect(am).connect(env).connect(master);
+    [src, lfo, lfo2].forEach(n => { n.start(t); n.stop(t + dur + 0.1); });
+  },
+  domainVoid(){
+    tone(55, 48, 7.5, {gain:0.5, attack:0.8}); tone(110, 96, 7.5, {type:'triangle', gain:0.1, attack:1});
+    [880, 1320, 1760, 2640].forEach((f, i) => tone(f, f*1.02, 5, {gain:0.045, attack:1.2, delay:0.3 + i*0.4}));
+    noise(7.5, {type:'lowpass', f0:300, f1:120, gain:0.3, attack:1});
+  },
+  shrine(){
+    tone(45, 40, 7, {type:'sawtooth', gain:0.16, attack:0.5});
+    for (let i = 0; i < 52; i++) noise(0.14, {type:'highpass', f0:2500, f1:7000, gain:0.3, attack:0.005, delay:0.5 + i*0.12 + Math.random()*0.05});
+  },
+  purple(){
+    tone(180, 1400, 1.0, {type:'sawtooth', gain:0.12, attack:0.3}); tone(220, 1100, 1.0, {type:'square', gain:0.04, attack:0.3});
+    tone(120, 30, 2.2, {gain:1, delay:1.0}); noise(2.4, {type:'lowpass', f0:3000, f1:100, gain:0.9, delay:1.0});
+  },
+  kokusen(){
+    noise(0.3, {type:'bandpass', f0:1500, f1:600, q:0.6, gain:1}); tone(180, 40, 0.6, {gain:0.9});
+    noise(0.08, {type:'highpass', f0:4000, f1:8000, gain:0.6});
+  },
+  hum(){
+    if (!soundOn()) return () => {};
+    const t = AC.currentTime;
+    const osc = AC.createOscillator(); osc.type = 'sawtooth'; osc.frequency.value = 72;
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
+    const src = AC.createBufferSource(); src.buffer = NB; src.loop = true;
+    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 1.2;
+    const lfo = AC.createOscillator(); lfo.frequency.value = 5; const lg = AC.createGain(); lg.gain.value = 400;
+    lfo.connect(lg).connect(bp.frequency);
+    const env = AC.createGain(); env.gain.setValueAtTime(0.0001, t); env.gain.exponentialRampToValueAtTime(0.4, t + 0.4);
+    osc.connect(lp).connect(env); src.connect(bp).connect(env); env.connect(master);
+    [osc, src, lfo].forEach(n => n.start(t));
+    return () => {
+      const n = AC.currentTime;
+      env.gain.cancelScheduledValues(n); env.gain.setValueAtTime(env.gain.value, n);
+      env.gain.exponentialRampToValueAtTime(0.0001, n + 0.35);
+      [osc, src, lfo].forEach(x => x.stop(n + 0.4));
+    };
+  },
+};
+
+/* ---------------- sprites & particles ---------------- */
+function makeSprite(stops, size = 128){
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+  stops.forEach(([o,col]) => gr.addColorStop(o, col));
+  g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  return c;
+}
+const SPR = {
+  fire:  makeSprite([[0,'rgba(255,250,225,1)'],[0.22,'rgba(255,205,90,.95)'],[0.5,'rgba(255,100,15,.55)'],[1,'rgba(150,20,0,0)']]),
+  ember: makeSprite([[0,'rgba(255,255,255,1)'],[0.3,'rgba(255,180,60,.85)'],[1,'rgba(255,60,0,0)']]),
+  smoke: makeSprite([[0,'rgba(238,238,242,.9)'],[0.45,'rgba(205,205,214,.55)'],[1,'rgba(170,170,180,0)']]),
+  blue:  makeSprite([[0,'rgba(255,255,255,1)'],[0.22,'rgba(180,235,255,.95)'],[0.55,'rgba(70,160,255,.4)'],[1,'rgba(20,60,255,0)']]),
+  green: makeSprite([[0,'rgba(255,255,255,1)'],[0.3,'rgba(170,255,150,.8)'],[1,'rgba(40,200,60,0)']]),
+  purple: makeSprite([[0,'rgba(255,255,255,1)'],[0.22,'rgba(230,170,255,.95)'],[0.55,'rgba(150,50,255,.45)'],[1,'rgba(60,0,140,0)']]),
+  red:   makeSprite([[0,'rgba(255,255,255,1)'],[0.22,'rgba(255,150,150,.95)'],[0.55,'rgba(255,30,40,.45)'],[1,'rgba(140,0,0,0)']]),
+};
+const parts = [];
+function spawn(p){
+  if (parts.length > 1800) return;
+  parts.push(Object.assign({x:0,y:0,vx:0,vy:0,r:10,gr:0,life:0,max:1,spr:'fire',add:true,drag:0.97,ay:0,a:1}, p));
+}
+function updateParts(dt){
+  for (let i = parts.length - 1; i >= 0; i--){
+    const p = parts[i]; p.life += dt;
+    if (p.life >= p.max){ parts.splice(i, 1); continue; }
+    const dr = Math.pow(p.drag, dt * 60);
+    p.vx *= dr; p.vy *= dr; p.vy += p.ay * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.r = Math.max(0.5, p.r + p.gr * dt);
+  }
+}
+function drawParts(additive){
+  ctx.globalCompositeOperation = additive ? 'lighter' : 'source-over';
+  for (const p of parts){
+    if (p.add !== additive) continue;
+    const k = p.life / p.max;
+    ctx.globalAlpha = p.a * (k < 0.1 ? k / 0.1 : 1 - (k - 0.1) / 0.9);
+    ctx.drawImage(SPR[p.spr], p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+function smokeBurst(x, y, size, n = 26){
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * TAU, sp = rnd(0.4, 1.6) * size * 2.2;
+    spawn({x:x + Math.cos(a)*size*0.2, y:y + Math.sin(a)*size*0.2, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp*0.7 - size*0.4,
+      r:rnd(0.35,0.75)*size, gr:size*0.9, max:rnd(0.7,1.3), spr:'smoke', add:false, drag:0.9, a:0.95});
+  }
+}
+
+/* ---------------- effects ---------------- */
+let effects = [];
+let shake = 0;
+let lastSealPos = null;
+const unit = () => Math.min(W, H);
+
+function originPoint(){
+  if (lastSealPos) return {x:lastSealPos.x, y:clamp(lastSealPos.y - lastSealPos.sz * 1.2, H*0.15, H*0.8)};
+  return {x:W/2, y:H*0.42};
+}
+function trackedHand(){
+  if (!hands.length) return null;
+  // prefer an open / pointing hand, otherwise the first one
+  return hands.find(h => h.shape === 'O') || hands[0];
+}
+
+class Fireball {
+  constructor(){ const o = originPoint(); this.x0 = o.x; this.y0 = o.y; this.t = 0; this.dur = 3.4; }
+  R(t){ const u = unit(); if (t < 0.35) return u * 0.06 * (t / 0.35);
+    if (t < 2.3) return u * (0.06 + 0.42 * easeOut((t - 0.35) / 1.95)); return u * 0.48 * (1 + (t - 2.3) * 0.5); }
+  pos(){ const k = easeOut(clamp(this.t / 2.3, 0, 1)); return {x:lerp(this.x0, W/2, k*0.6), y:lerp(this.y0, H*0.48, k*0.6)}; }
+  update(dt){
+    this.t += dt; const R = this.R(this.t), p = this.pos();
+    if (this.t < 2.5){
+      shake = Math.max(shake, this.t > 0.35 ? 10 : 3);
+      for (let i = 0; i < 16; i++){
+        const a = Math.random()*TAU, rr = R * rnd(0.2, 0.75);
+        spawn({x:p.x + Math.cos(a)*rr, y:p.y + Math.sin(a)*rr, vx:Math.cos(a)*R*rnd(0.4,1.3), vy:Math.sin(a)*R*rnd(0.4,1.3) - R*0.3,
+          r:R*rnd(0.22,0.5), gr:R*0.45, max:rnd(0.35,0.75), spr:Math.random() < 0.12 ? 'ember' : 'fire', drag:0.94, a:0.65});
+      }
+    }
+  }
+  draw(){
+    const R = this.R(this.t), p = this.pos();
+    const fade = this.t > 2.3 ? clamp(1 - (this.t - 2.3) / 1.1, 0, 1) : 1;
+    ctx.fillStyle = `rgba(255,80,0,${0.22*fade})`; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade;
+    ctx.drawImage(SPR.fire, p.x - R*1.6, p.y - R*1.6, R*3.2, R*3.2);
+    ctx.drawImage(SPR.ember, p.x - R*0.7, p.y - R*0.7, R*1.4, R*1.4);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+  get done(){ return this.t > this.dur; }
+}
+
+class Phoenix {
+  constructor(){
+    const o = originPoint(); this.t = 0; this.dur = 3.2; const u = unit();
+    this.balls = Array.from({length:8}, (_, i) => {
+      const a = -Math.PI/2 + (i - 3.5) * 0.32 + rnd(-0.08, 0.08);
+      const sp = u * rnd(0.55, 0.9);
+      return {x:o.x, y:o.y, vx:Math.cos(a)*sp*1.6, vy:Math.sin(a)*sp, delay:i*0.08, r:u*rnd(0.035,0.055)};
+    });
+  }
+  update(dt){
+    this.t += dt; shake = Math.max(shake, 4);
+    for (const b of this.balls){
+      if (this.t < b.delay) continue;
+      b.vy += unit() * 0.9 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+      for (let i = 0; i < 3; i++) spawn({x:b.x + rnd(-1,1)*b.r*0.4, y:b.y + rnd(-1,1)*b.r*0.4, vx:-b.vx*0.1 + rnd(-30,30), vy:-b.vy*0.1 - 40,
+        r:b.r*rnd(0.8,1.4), gr:b.r*1.2, max:rnd(0.3,0.55), spr:Math.random() < 0.2 ? 'ember' : 'fire', drag:0.93});
+    }
+  }
+  draw(){
+    ctx.globalCompositeOperation = 'lighter';
+    for (const b of this.balls){ if (this.t < b.delay) continue;
+      ctx.drawImage(SPR.ember, b.x - b.r*2, b.y - b.r*2, b.r*4, b.r*4); }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  get done(){ return this.t > this.dur; }
+}
+
+function boltPath(x1, y1, x2, y2, disp, out){
+  if (disp < 4){ out.push([x2, y2]); return; }
+  const mx = (x1 + x2)/2 + rnd(-1,1)*disp, my = (y1 + y2)/2 + rnd(-1,1)*disp;
+  boltPath(x1, y1, mx, my, disp/2, out); boltPath(mx, my, x2, y2, disp/2, out);
+}
+function drawBolt(x1, y1, x2, y2, disp, width, glow = 'rgba(120,200,255,.85)', core = '#f4fbff'){
+  const pts = [[x1, y1]]; boltPath(x1, y1, x2, y2, disp, pts);
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.strokeStyle = glow; ctx.lineWidth = width * 2.6; ctx.stroke();
+  ctx.strokeStyle = core; ctx.lineWidth = width; ctx.stroke();
+}
+
+class Chidori {
+  constructor(){ this.t = 0; this.dur = 7; const h = trackedHand(); const o = originPoint();
+    this.x = h ? h.center.x : o.x; this.y = h ? h.center.y : o.y + 60; this.s = h ? h.size : unit()*0.12; }
+  update(dt){
+    this.t += dt;
+    const h = trackedHand();
+    if (h){ this.x = lerp(this.x, h.center.x, 0.5); this.y = lerp(this.y, h.center.y, 0.5); this.s = lerp(this.s, h.size, 0.2); }
+    for (let i = 0; i < 4; i++){ const a = Math.random()*TAU, sp = this.s * rnd(2, 6);
+      spawn({x:this.x, y:this.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, r:this.s*rnd(0.05,0.12), gr:-this.s*0.05, max:rnd(0.2,0.45), spr:'blue', drag:0.9}); }
+    shake = Math.max(shake, 2);
+  }
+  draw(){
+    const fade = this.t > this.dur - 0.6 ? clamp((this.dur - this.t)/0.6, 0, 1) : clamp(this.t/0.2, 0, 1);
+    const s = this.s, R = s * 2.6;
+    ctx.globalAlpha = fade; ctx.fillStyle = `rgba(40,120,255,${0.10 + Math.random()*0.08})`; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    const g = R * (0.9 + Math.random()*0.3);
+    ctx.drawImage(SPR.blue, this.x - g, this.y - g, g*2, g*2);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const n = 6 + (Math.random()*4|0);
+    for (let i = 0; i < n; i++){
+      const a = Math.random()*TAU, L = R * rnd(0.6, 1.9);
+      drawBolt(this.x, this.y, this.x + Math.cos(a)*L, this.y + Math.sin(a)*L, L*0.35, rnd(1.2, 2.6));
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  }
+  get done(){ return this.t > this.dur; }
+}
+
+/* rasengan: state machine driven by a single open palm */
+const ras = {state:'idle', since:0, x:0, y:0, s:60, lostAt:0, born:0, stop:null};
+function updateRasengan(now){
+  const open = (hands.length === 1 && hands[0].shape === 'O') ? hands[0] : null;
+  if (ras.state === 'idle'){
+    if (open){ ras.state = 'charge'; ras.since = now; }
+  } else if (ras.state === 'charge'){
+    if (!open){ ras.state = 'idle'; }
+    else {
+      ras.x = open.center.x; ras.y = open.center.y; ras.s = open.size;
+      if (now - ras.since > 1100){ ras.state = 'active'; ras.born = now; ras.lostAt = now; castJutsu('rasengan'); }
+    }
+  } else if (ras.state === 'active'){
+    const h = hands.find(h => h.shape === 'O');
+    if (h){
+      const tx = h.center.x + (h.pts[9].x - h.pts[0].x) * 0.15, ty = h.center.y + (h.pts[9].y - h.pts[0].y) * 0.15;
+      ras.x = lerp(ras.x, tx, 0.55); ras.y = lerp(ras.y, ty, 0.55); ras.s = lerp(ras.s, h.size, 0.25); ras.lostAt = now;
+    } else if (now - ras.lostAt > 650){ endRasengan(); }
+  }
+}
+function endRasengan(){
+  if (ras.state === 'active'){
+    for (let i = 0; i < 40; i++){ const a = Math.random()*TAU, sp = ras.s*rnd(3,9);
+      spawn({x:ras.x, y:ras.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, r:ras.s*rnd(0.1,0.25), gr:-ras.s*0.1, max:rnd(0.3,0.6), spr:'blue', drag:0.9}); }
+    if (ras.stop) ras.stop(); ras.stop = null;
+  }
+  ras.state = 'idle';
+}
+function drawRasengan(now){
+  if (ras.state === 'charge'){
+    const k = clamp((now - ras.since) / 1100, 0, 1);
+    const r = ras.s * 0.9;
+    ctx.strokeStyle = 'rgba(120,210,255,.9)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(ras.x, ras.y, r, -Math.PI/2, -Math.PI/2 + TAU*k); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k;
+    const g = r * k; ctx.drawImage(SPR.blue, ras.x - g, ras.y - g, g*2, g*2);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    return;
+  }
+  if (ras.state !== 'active') return;
+  const t = (now - ras.born) / 1000;
+  const r = ras.s * 0.85 * clamp(0.3 + t*2.5, 0, 1) * (1 + Math.sin(t*20)*0.03);
+  const x = ras.x, y = ras.y;
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.85; ctx.drawImage(SPR.blue, x - r*2.4, y - r*2.4, r*4.8, r*4.8);
+  ctx.globalAlpha = 1;
+  const gr = ctx.createRadialGradient(x - r*0.25, y - r*0.25, r*0.05, x, y, r);
+  gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(0.45, 'rgba(170,230,255,.6)'); gr.addColorStop(1, 'rgba(50,130,255,.15)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 16; i++){
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * (4 + (i % 4) * 1.5) * (i % 2 ? 1 : -1) + i * 1.3);
+    ctx.scale(1, 0.25 + ((i * 37) % 10) / 13);
+    ctx.beginPath(); ctx.arc(0, 0, r * (0.55 + (i % 5) * 0.1), 0, 1.2 + (i % 3) * 0.5);
+    ctx.strokeStyle = `rgba(225,248,255,${0.45 + (i % 3) * 0.15})`; ctx.lineWidth = 1.5 + (i % 3); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 2; i++){ const a = Math.random()*TAU, d = r * 2.2;
+    spawn({x:x + Math.cos(a)*d, y:y + Math.sin(a)*d, vx:-Math.cos(a)*d*2.2 - Math.sin(a)*d, vy:-Math.sin(a)*d*2.2 + Math.cos(a)*d,
+      r:r*0.12, gr:-r*0.1, max:0.4, spr:'blue', drag:0.96}); }
+}
+
+/* shadow clones: needs person cutout from the segmenter */
+let segmenter = null, segReady = false;
+const segCanvas = document.createElement('canvas');
+const segCtx = segCanvas.getContext('2d', {willReadFrequently:true});
+const CLONES = [{o:-0.58,s:0.86,d:0.25},{o:0.58,s:0.86,d:0.3},{o:-0.3,s:0.94,d:0.1},{o:0.3,s:0.94,d:0.15}];
+class Clone {
+  constructor(){ this.t = 0; this.dur = 9; this.endPuff = false; this.needSeg = true;
+    for (const c of CLONES) setTimeout(() => { const p = this.cpos(c); smokeBurst(p.x, p.y, cov.dh*0.22, 30); sfx.poof(); }, c.d*1000 - 80); }
+  cpos(c){ return {x:W/2 + c.o*cov.dw*0.5, y:cov.oy + cov.dh*0.6}; }
+  update(dt){
+    this.t += dt;
+    if (!this.endPuff && this.t > this.dur - 0.35){ this.endPuff = true;
+      for (const c of CLONES){ const p = this.cpos(c); smokeBurst(p.x, p.y, cov.dh*0.2, 22); } sfx.poof(); }
+  }
+  under(v){
+    if (!v || this.t > this.dur - 0.2) return;
+    for (const c of CLONES){
+      if (this.t < c.d + 0.12) continue;
+      const dw = cov.dw * c.s, dh = cov.dh * c.s;
+      const left = cov.ox + c.o*cov.dw*0.5 + (cov.dw - dw)/2, top = cov.oy + (cov.dh - dh);
+      ctx.save(); ctx.translate(left + dw, top); ctx.scale(-1, 1);
+      if (segReady) ctx.drawImage(segCanvas, 0, 0, dw, dh);
+      else { ctx.globalAlpha = 0.4; ctx.drawImage(video, 0, 0, dw, dh); }
+      ctx.restore();
+    }
+    // original person back on top
+    if (segReady){ ctx.save(); ctx.translate(cov.ox + cov.dw, cov.oy); ctx.scale(-1, 1); ctx.drawImage(segCanvas, 0, 0, cov.dw, cov.dh); ctx.restore(); }
+  }
+  draw(){}
+  get done(){ return this.t > this.dur; }
+}
+function runSeg(now){
+  if (!segmenter) return;
+  try{
+    segmenter.segmentForVideo(video, now, res => {
+      const masks = res.confidenceMasks; if (!masks || !masks.length) return;
+      let m, invert = false;
+      if (masks.length === 1) m = masks[0]; else if (masks.length === 2) m = masks[1]; else { m = masks[0]; invert = true; }
+      const w = m.width, h = m.height, data = m.getAsFloat32Array();
+      if (segCanvas.width !== w || segCanvas.height !== h){ segCanvas.width = w; segCanvas.height = h; }
+      segCtx.drawImage(video, 0, 0, w, h);
+      const img = segCtx.getImageData(0, 0, w, h), px = img.data;
+      for (let i = 0, j = 3; i < data.length; i++, j += 4){
+        const c = invert ? 1 - data[i] : data[i];
+        px[j] = c < 0.35 ? 0 : c > 0.65 ? 255 : (c - 0.35) * 850;
+      }
+      segCtx.putImageData(img, 0, 0); segReady = true;
+    });
+  }catch(e){ /* ignore a bad frame */ }
+}
+
+class Summon {
+  constructor(){ this.t = 0; this.dur = 6.5; this.endPuff = false;
+    smokeBurst(W/2, H*0.82, unit()*0.3, 60); shake = 18; }
+  update(dt){
+    this.t += dt;
+    if (this.t < 0.6) shake = Math.max(shake, 12);
+    if (!this.endPuff && this.t > this.dur - 0.5){ this.endPuff = true; smokeBurst(W/2, H*0.7, unit()*0.3, 50); sfx.poof(); }
+  }
+  draw(){
+    const t = this.t, u = unit();
+    // seal circle on the ground
+    const ca = clamp(t < 1.6 ? t / 0.2 : 1 - (t - 1.6) / 0.8, 0, 1);
+    if (ca > 0){
+      ctx.save(); ctx.globalAlpha = ca; ctx.translate(W/2, H*0.86); ctx.scale(1, 0.32); ctx.rotate(t * 0.8);
+      ctx.strokeStyle = 'rgba(30,10,10,.85)'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(0, 0, u*0.42, 0, TAU); ctx.stroke();
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, u*0.34, 0, TAU); ctx.stroke();
+      for (let i = 0; i < 12; i++){ const a = i / 12 * TAU; ctx.beginPath();
+        ctx.moveTo(Math.cos(a)*u*0.1, Math.sin(a)*u*0.1); ctx.lineTo(Math.cos(a)*u*0.34, Math.sin(a)*u*0.34); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(30,10,10,.9)'; ctx.font = `${u*0.06}px "Yuji Syuku", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const txt = '口寄せ口寄せ口寄せ'; for (let i = 0; i < txt.length; i++){ const a = i / txt.length * TAU;
+        ctx.save(); ctx.rotate(a); ctx.translate(0, -u*0.38); ctx.fillText(txt[i], 0, 0); ctx.restore(); }
+      ctx.restore();
+    }
+    // the summoned toad
+    if (t > 0.35 && t < this.dur - 0.3){
+      const k = easeBack(clamp((t - 0.35) / 0.9, 0, 1));
+      const size = u * 0.62;
+      const y = lerp(H + size*0.2, H*0.93, k) + Math.sin(t*3)*4;
+      ctx.save(); ctx.font = `${size}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30;
+      ctx.globalAlpha = 1; ctx.fillStyle = '#4caf50';
+      ctx.fillText('🐸', W/2, y); ctx.restore();
+    }
+  }
+  get done(){ return this.t > this.dur; }
+}
+
+/* ---------- Jujutsu Kaisen ---------- */
+function drawPerson(){
+  if (!segReady) return;
+  ctx.save(); ctx.translate(cov.ox + cov.dw, cov.oy); ctx.scale(-1, 1); ctx.drawImage(segCanvas, 0, 0, cov.dw, cov.dh); ctx.restore();
+}
+const fadeInOut = (t, dur, fin, fout) => clamp(t < fin ? t / fin : t > dur - fout ? (dur - t) / fout : 1, 0, 1);
+
+class Void {
+  constructor(){ this.t = 0; this.dur = 8; this.needSeg = true;
+    this.stars = Array.from({length:260}, () => ({a:Math.random()*TAU, d:rnd(5, 700), v:rnd(0.8, 2.2)})); }
+  update(dt){
+    this.t += dt; const maxR = Math.hypot(W, H) / 2;
+    for (const s of this.stars){ s.d += (s.d*1.3 + 30) * s.v * dt; if (s.d > maxR){ s.d = rnd(2, 30); s.a = Math.random()*TAU; } }
+  }
+  under(){
+    const a = fadeInOut(this.t, this.dur, 0.6, 0.8) * (segReady || !camOn ? 1 : 0.82), t = this.t, u = unit(), cx = W/2, cy = H/2;
+    ctx.save(); ctx.globalAlpha = a;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(W, H)/2);
+    g.addColorStop(0, '#24104a'); g.addColorStop(0.45, '#0a0520'); g.addColorStop(1, '#000');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 6; i++){
+      const an = t*0.25*(i % 2 ? 1 : -1) + i*1.05, r = u*(0.18 + (i % 3)*0.12);
+      const x = cx + Math.cos(an)*r, y = cy + Math.sin(an)*r*0.7, s = u*(0.5 + (i % 2)*0.25);
+      ctx.globalAlpha = a*0.3; ctx.drawImage(i % 2 ? SPR.purple : SPR.blue, x - s, y - s, s*2, s*2);
+    }
+    ctx.globalAlpha = a; ctx.strokeStyle = '#fff'; ctx.lineCap = 'round';
+    for (const s of this.stars){
+      const c = Math.cos(s.a), sn = Math.sin(s.a), e = s.d*1.12 + 3;
+      ctx.lineWidth = Math.min(3, 0.4 + s.d/250);
+      ctx.beginPath(); ctx.moveTo(cx + c*s.d, cy + sn*s.d); ctx.lineTo(cx + c*e, cy + sn*e); ctx.stroke();
+    }
+    ctx.globalAlpha = a*0.6; const c0 = u*0.25; ctx.drawImage(SPR.blue, cx - c0, cy - c0, c0*2, c0*2);
+    ctx.restore();
+    drawPerson();
+  }
+  draw(){}
+  get done(){ return this.t > this.dur; }
+}
+
+function drawShrine(){
+  const u = unit(), cx = W/2, b = H;
+  ctx.fillStyle = 'rgba(18,0,0,.92)';
+  ctx.beginPath();
+  ctx.rect(cx - u*0.75, b - u*0.07, u*1.5, u*0.07);
+  ctx.rect(cx - u*0.52, b - u*0.42, u*0.06, u*0.36); ctx.rect(cx + u*0.46, b - u*0.42, u*0.06, u*0.36);
+  ctx.rect(cx - u*0.06, b - u*0.42, u*0.12, u*0.36);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx - u*0.9, b - u*0.38); ctx.quadraticCurveTo(cx, b - u*0.5, cx + u*0.9, b - u*0.38);
+  ctx.lineTo(cx + u*0.62, b - u*0.55); ctx.quadraticCurveTo(cx, b - u*0.64, cx - u*0.62, b - u*0.55); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cx - u*0.5, b - u*0.6); ctx.quadraticCurveTo(cx, b - u*0.68, cx + u*0.5, b - u*0.6);
+  ctx.lineTo(cx, b - u*0.78); ctx.closePath(); ctx.fill();
+}
+class Shrine {
+  constructor(){ this.t = 0; this.dur = 7.5; this.acc = 0; this.sl = []; this.needSeg = true; }
+  update(dt){
+    this.t += dt;
+    if (this.t > 0.5 && this.t < this.dur - 0.6){
+      this.acc += dt;
+      while (this.acc > 0.07){
+        this.acc -= 0.07;
+        const a = Math.random()*Math.PI, L = unit()*rnd(0.6, 1.6), x = rnd(0, W), y = rnd(0, H);
+        this.sl.push({x1:x - Math.cos(a)*L/2, y1:y - Math.sin(a)*L/2, x2:x + Math.cos(a)*L/2, y2:y + Math.sin(a)*L/2, life:0, max:rnd(0.25, 0.45), w:rnd(1.5, 4)});
+      }
+      shake = Math.max(shake, 5);
+    }
+    for (const s of this.sl) s.life += dt;
+    this.sl = this.sl.filter(s => s.life < s.max);
+  }
+  under(){
+    const a = fadeInOut(this.t, this.dur, 0.5, 0.8);
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(110,0,8,.55)'; ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W/2, H/2, unit()*0.3, W/2, H/2, Math.hypot(W, H)/2);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.85)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    drawShrine();
+    ctx.restore();
+    drawPerson();
+  }
+  draw(){
+    ctx.save(); ctx.lineCap = 'round';
+    for (const s of this.sl){
+      const k = s.life / s.max, grow = Math.min(1, k*5);
+      ctx.globalAlpha = 1 - k;
+      ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(lerp(s.x1, s.x2, grow), lerp(s.y1, s.y2, grow));
+      ctx.strokeStyle = 'rgba(255,40,40,.8)'; ctx.lineWidth = s.w*3; ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = s.w; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  get done(){ return this.t > this.dur; }
+}
+
+class Purple {
+  constructor(){
+    const p = lastSealPos, u = unit();
+    const cx = p ? p.x : W/2, cy = p ? p.y : H*0.5, off = p ? p.sz*1.3 : u*0.25;
+    this.b0 = {x:cx - off, y:cy}; this.r0 = {x:cx + off, y:cy}; this.m = {x:cx, y:cy};
+    this.t = 0; this.dur = 4; this.boom = false;
+  }
+  orb(o, k){ return {x:lerp(o.x, this.m.x, k), y:lerp(o.y, this.m.y, k)}; }
+  R(){ return unit()*(0.08 + easeOut(clamp((this.t - 1)/1.6, 0, 1))*0.55); }
+  update(dt){
+    this.t += dt; const t = this.t, u = unit();
+    if (t < 1){
+      const k = Math.pow(t, 2.2), rr = u*0.06*Math.min(1, t*3);
+      for (const [o, spr] of [[this.b0, 'blue'], [this.r0, 'red']]){
+        const p = this.orb(o, k);
+        for (let i = 0; i < 3; i++){ const a = Math.random()*TAU, d = rr*rnd(1.5, 3);
+          spawn({x:p.x + Math.cos(a)*d, y:p.y + Math.sin(a)*d, vx:-Math.cos(a)*d*3, vy:-Math.sin(a)*d*3, r:rr*0.25, gr:-rr*0.2, max:0.3, spr, drag:0.95}); }
+      }
+      shake = Math.max(shake, 2 + t*5);
+    } else {
+      if (!this.boom){ this.boom = true; shake = 28; }
+      const R = this.R();
+      if (t < this.dur - 0.8) for (let i = 0; i < 8; i++){ const a = Math.random()*TAU, d = R*rnd(0.6, 1.1);
+        spawn({x:this.m.x + Math.cos(a)*d, y:this.m.y + Math.sin(a)*d, vx:Math.cos(a)*R*rnd(0.5, 1.5), vy:Math.sin(a)*R*rnd(0.5, 1.5),
+          r:R*rnd(0.1, 0.25), gr:R*0.2, max:rnd(0.3, 0.6), spr:'purple', drag:0.93, a:0.7}); }
+    }
+  }
+  draw(){
+    const t = this.t, u = unit();
+    if (t < 1){
+      const k = Math.pow(t, 2.2), rr = u*0.06*Math.min(1, t*3);
+      const b = this.orb(this.b0, k), r = this.orb(this.r0, k);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(SPR.blue, b.x - rr*2, b.y - rr*2, rr*4, rr*4);
+      ctx.drawImage(SPR.red, r.x - rr*2, r.y - rr*2, rr*4, rr*4);
+    } else {
+      const fade = clamp((this.dur - t)/0.8, 0, 1), R = this.R();
+      ctx.fillStyle = `rgba(70,0,120,${0.35*fade})`; ctx.fillRect(0, 0, W, H);
+      if (t < 1.25){ ctx.fillStyle = `rgba(255,255,255,${(1.25 - t)/0.25*0.9})`; ctx.fillRect(0, 0, W, H); }
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade;
+      ctx.drawImage(SPR.purple, this.m.x - R*1.8, this.m.y - R*1.8, R*3.6, R*3.6);
+      ctx.drawImage(SPR.purple, this.m.x - R*0.8, this.m.y - R*0.8, R*1.6, R*1.6);
+      ctx.globalAlpha = 1;
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  get done(){ return this.t > this.dur; }
+}
+
+let lastPunch = null;
+class Kokusen {
+  constructor(){ const p = lastPunch || {x:W/2, y:H/2, s:unit()*0.15};
+    this.x = p.x; this.y = p.y; this.s = p.s; this.t = 0; this.dur = 1.3; shake = 26; }
+  update(dt){
+    this.t += dt;
+    if (this.t < 0.5) for (let i = 0; i < 5; i++){ const a = Math.random()*TAU, sp = this.s*rnd(4, 12);
+      spawn({x:this.x, y:this.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, r:this.s*rnd(0.06, 0.14), gr:-this.s*0.1, max:rnd(0.2, 0.4), spr:'red', drag:0.9}); }
+  }
+  draw(){
+    const t = this.t;
+    if (t < 0.12){ ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillRect(0, 0, W, H); }
+    const fade = clamp(1 - t/this.dur, 0, 1);
+    ctx.fillStyle = `rgba(160,0,20,${0.25*fade})`; ctx.fillRect(0, 0, W, H);
+    if (t < 0.7){
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = clamp(1 - t/0.7, 0, 1);
+      const R = this.s*4;
+      for (let i = 0; i < 9; i++){ const a = Math.random()*TAU, L = R*rnd(0.5, 1.6);
+        drawBolt(this.x, this.y, this.x + Math.cos(a)*L, this.y + Math.sin(a)*L, L*0.3, rnd(2, 4), 'rgba(255,20,50,.9)', '#000'); }
+      ctx.restore();
+    }
+  }
+  get done(){ return this.t > this.dur; }
+}
+
+/* single-hand gestures: crossed fingers (Infinite Void) and a fast punch (Black Flash) */
+const vg = {since:0, armed:true, x:0, y:0, s:60};
+const fistHist = []; let kokusenCool = 0;
+function updateGestures(now){
+  const h = hands.find(h => h.shape === 'X') || (hands.length === 1 && hands[0].shape === 'V' ? hands[0] : null);
+  if (h){
+    vg.x = (h.pts[8].x + h.pts[12].x)/2; vg.y = (h.pts[8].y + h.pts[12].y)/2; vg.s = h.size;
+    if (!vg.since) vg.since = now;
+    if (vg.armed && now - vg.since > 1000 && !effects.some(e => e instanceof Void)){ vg.armed = false; castJutsu('void'); }
+  } else { vg.since = 0; vg.armed = true; }
+
+  const f = hands.filter(h => h.shape === 'F').sort((a, b) => b.size - a.size)[0];
+  if (f){
+    fistHist.push({t:now, s:f.size});
+    while (fistHist.length && now - fistHist[0].t > 350) fistHist.shift();
+    const o = fistHist[0];
+    if (now > kokusenCool && now - o.t > 70 && f.size > o.s * 1.45){
+      kokusenCool = now + 1500; fistHist.length = 0;
+      lastPunch = {x:f.center.x, y:f.center.y, s:f.size};
+      castJutsu('kokusen');
+    }
+  } else fistHist.length = 0;
+}
+function drawCharges(now){
+  if (vg.since && vg.armed && camOn){
+    const k = clamp((now - vg.since)/1000, 0, 1), r = vg.s*0.7;
+    ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(170,130,255,.95)';
+    ctx.beginPath(); ctx.arc(vg.x, vg.y, r, -Math.PI/2, -Math.PI/2 + TAU*k); ctx.stroke();
+  }
+}
+
+function castJutsu(id){
+  const j = JUTSUS.find(x => x.id === id);
+  showBanner(j);
+  if (id === 'void' || id === 'shrine') effects = effects.filter(e => !(e instanceof Void || e instanceof Shrine));
+  switch (id){
+    case 'fireball': effects.push(new Fireball()); sfx.fire(); break;
+    case 'phoenix': effects.push(new Phoenix()); sfx.phoenix(); break;
+    case 'chidori': effects.push(new Chidori()); sfx.chidori(7); break;
+    case 'clone': effects.push(new Clone()); break;
+    case 'summon': effects.push(new Summon()); sfx.boom(); sfx.poof(); break;
+    case 'rasengan': if (ras.stop) ras.stop(); ras.stop = sfx.hum(); tone(300, 900, 0.5, {type:'triangle', gain:0.15}); break;
+    case 'void': effects.push(new Void()); sfx.domainVoid(); break;
+    case 'shrine': effects.push(new Shrine()); sfx.shrine(); break;
+    case 'purple': effects.push(new Purple()); sfx.purple(); break;
+    case 'kokusen': effects.push(new Kokusen()); sfx.kokusen(); break;
+  }
+}
+
+/* ---------------- ui ---------------- */
+function showBanner(j){
+  const b = ui.banner;
+  b.querySelector('.bk').textContent = j.k;
+  b.querySelector('.br').textContent = j.ro;
+  b.querySelector('.bru').textContent = j.ru;
+  b.style.setProperty('--glow', j.glow);
+  b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+}
+function showFlash(k){
+  const f = ui.flash; f.textContent = k;
+  f.classList.remove('show'); void f.offsetWidth; f.classList.add('show');
+}
+function renderChain(){
+  ui.chain.innerHTML = chain.length
+    ? chain.map(id => `<span class="chip"><b>${SEALS[id].k}</b>${SEALS[id].ru}</span>`).join('')
+    : '<span class="empty">Пока пусто — покажите первую печать</span>';
+}
+/* ---------- hand pictures (SVG) ---------- */
+const LAYOUT = {rat:['side','P','V'], ox:['side','O','V'], tiger:['side','V','V'], hare:['side','P','F'], dragon:['side','L','F'],
+  snake:['side','F','F'], horse:['side','L','L'], ram:['side','V','F'], monkey:['side','Os','Os'], bird:['side','P','P'],
+  dog:['stack','Os','F'], boar:['stack','Os','Os'], cross:['cross','V','V'], shrine:['side','H','H'], purple:['side','P','L'],
+  rasengan:['one','O'], void:['one','X'], kokusen:['punch','F']};
+const SKIN = 'fill="#f4d3b0" stroke="#3b2516" stroke-width="2.6" stroke-linejoin="round"';
+function handG(shape, tf){
+  // base hand: fingers up, thumb on the right; order of fingers: pinky, ring, middle, index
+  const ext = {F:[0,0,0,0], V:[0,0,1,1], X:[0,0,1,1], P:[0,0,0,1], L:[0,0,0,1], O:[1,1,1,1], Os:[1,1,1,1], H:[1,0,0,1]}[shape];
+  const xs = [1,12,23,34], hs = [27,35,39,36];
+  const finger = i => ext[i]
+    ? `<rect x="${xs[i]}" y="${44-hs[i]}" width="10" height="${hs[i]+6}" rx="5"/>`
+    : `<rect x="${xs[i]}" y="33" width="10" height="14" rx="5"/>`;
+  let s = '';
+  if (shape === 'L' || shape === 'O') s += `<rect x="-5.5" y="-30" width="11" height="34" rx="5.5" transform="translate(41 72) rotate(40)"/>`;
+  if (shape === 'X') s += finger(0) + finger(1) + finger(3) + `<rect x="23" y="5" width="10" height="45" rx="5" transform="rotate(16 28 50)"/>`;
+  else for (let i = 0; i < 4; i++) s += finger(i);
+  s += `<rect x="0" y="40" width="45" height="50" rx="13"/>`;
+  if (shape === 'Os') s += `<rect x="37" y="50" width="11" height="32" rx="5.5"/>`;
+  else if (shape !== 'L' && shape !== 'O') s += `<rect x="9" y="57" width="36" height="12" rx="6"/>`;
+  return `<g ${SKIN} transform="${tf}">${s}</g>`;
+}
+function sealSVG(id){
+  const [lay, a, b] = LAYOUT[id]; let g = '';
+  if (lay === 'side') g = handG(a, 'translate(18 16)') + handG(b, 'translate(132 16) scale(-1 1)');
+  else if (lay === 'stack') g = handG(a, 'translate(112 4) rotate(90)') + handG(b, 'translate(112 114) rotate(90) scale(-1 1)');
+  else if (lay === 'cross') g = handG(a, 'translate(45 20)') + handG(b, 'translate(50 85) rotate(-90)');
+  else if (lay === 'punch') g = '<path d="M14 44h26M6 62h34M14 80h26" stroke="#ff5a5a" stroke-width="5" stroke-linecap="round" fill="none"/>' + handG(a, 'translate(62 6) scale(1.12)');
+  else g = handG(a, 'translate(50 14)');
+  return `<svg viewBox="0 0 150 120" aria-hidden="true">${g}</svg>`;
+}
+
+/* ---------- technique list ---------- */
+let targetJ = 'fireball';
+function jutsuCard(j){
+  const sel = j.id === targetJ ? ' sel' : '';
+  const name = (j.short || j.ru) + (j.who ? ` <span class="who">· ${j.who}</span>` : '');
+  const learn = '<div class="learn">▶ подсказка внизу экрана</div>';
+  if (j.special) return `<div class="jutsu${sel}" data-id="${j.id}"><div class="t"><span class="ru">${name}</span><span class="k">${j.k}</span></div><div class="hint">${j.gest} — ${j.how}</div>${learn}</div>`;
+  const seq = seqOf(j), done = progressOf(seq);
+  const chips = seq.map((s, i) => `<span class="s ${i < done ? 'on' : ''}">${SEALS[s].k}<small>${SEALS[s].ru}</small></span>`).join('');
+  return `<div class="jutsu${sel} ${done > 0 && done < seq.length ? 'near' : ''}" data-id="${j.id}"><div class="t"><span class="ru">${name}</span><span class="k">${j.k}</span></div><div class="seq">${chips}</div>${learn}</div>`;
+}
+function renderJutsus(){
+  ui.jutsuList.innerHTML =
+    '<div class="grp">Наруто</div>' + JUTSUS.filter(j => j.anime === 'naruto').map(jutsuCard).join('') +
+    '<div class="grp">Магическая битва</div>' + JUTSUS.filter(j => j.anime === 'jjk').map(jutsuCard).join('');
+}
+ui.jutsuList.addEventListener('click', e => {
+  const c = e.target.closest('.jutsu'); if (!c) return;
+  targetJ = c.dataset.id; coachKey = ''; renderJutsus();
+});
+
+function guideCard(id, k, name, sub, how){
+  return `<button class="seal" data-id="${id}">${sealSVG(id)}<span class="nm"><b>${k}</b>${name}<em>${sub}</em></span><span class="how">${how}</span></button>`;
+}
+function renderGuide(){
+  ui.sealGrid.innerHTML = SEAL_ORDER.map(id => { const s = SEALS[id]; return guideCard(id, s.k, s.ru, s.jp, s.how); }).join('');
+  ui.jjkGrid.innerHTML = JJK_GUIDE.map(g => {
+    const how = SEALS[g.id] ? SEALS[g.id].how : JUTSUS.find(j => j.id === g.id).how;
+    return guideCard(g.id, g.k, g.ru, g.sub, how);
+  }).join('');
+  ui.sealGrid.addEventListener('click', e => {
+    const b = e.target.closest('.seal'); if (!b) return;
+    audioInit(); addSeal(b.dataset.id, true);
+  });
+  ui.jjkGrid.addEventListener('click', e => {
+    const b = e.target.closest('.seal'); if (!b) return;
+    audioInit(); const id = b.dataset.id;
+    if (id === 'void' || id === 'kokusen'){ lastPunch = null; castJutsu(id); } else addSeal(id, true);
+  });
+}
+
+/* ---------- on-screen coach ---------- */
+let coachKey = '', curSeal = null;
+function nextTarget(){
+  const j = JUTSUS.find(x => x.id === targetJ);
+  if (j.special) return {j, seal:j.pic, idx:0, n:0};
+  const seq = seqOf(j); let k = progressOf(seq); if (k >= seq.length) k = 0;
+  return {j, seal:seq[k], idx:k, n:seq.length};
+}
+function coachFeedback(j, seal){
+  if (!camOn) return {t:'Без камеры: нажмите эту печать в списке справа', c:''};
+  if (j.id === 'rasengan'){
+    if (ras.state === 'active') return {t:'✓ Расенган! Сожмите кулак, чтобы убрать', c:'ok'};
+    if (ras.state === 'charge') return {t:'✓ Держите… заряжается', c:'ok'};
+    if (!hands.length) return {t:'Поднимите одну руку в кадр', c:'warn'};
+    if (hands.length > 1) return {t:'Уберите вторую руку из кадра', c:'warn'};
+    return {t:'Раскройте ладонь — все пальцы прямые', c:'warn'};
+  }
+  if (j.id === 'void'){
+    if (effects.some(e => e instanceof Void)) return {t:'✓ Территория раскрыта', c:'ok'};
+    if (vg.since) return {t:'✓ Держите… территория раскрывается', c:'ok'};
+    if (!hands.length) return {t:'Поднимите одну руку в кадр', c:'warn'};
+    return {t:'Одна рука: указательный и средний вверх, средний поверх указательного', c:'warn'};
+  }
+  if (j.id === 'kokusen'){
+    if (!hands.length) return {t:'Поднимите руку в кадр', c:'warn'};
+    if (!hands.some(h => h.shape === 'F')) return {t:'Сожмите кулак', c:'warn'};
+    return {t:'Теперь резко ударьте кулаком в сторону камеры!', c:'ok'};
+  }
+  if (curSeal === seal) return {t:'✓ Верно! Держите, пока кольцо не станет зелёным', c:'ok'};
+  if (!hands.length) return {t:'Поднимите обе руки в кадр', c:'warn'};
+  if (hands.length === 1) return {t:'Камера видит одну руку — покажите вторую', c:'warn'};
+  const [a, b] = hands, req = REQ[seal];
+  const sa = a.shape === 'X' ? 'V' : a.shape, sb = b.shape === 'X' ? 'V' : b.shape;
+  if (!sa || !sb) return {t:'Одну руку не разобрать — держите пальцы чётче, ладонью к камере', c:'warn'};
+  if ((sa === req[0] && sb === req[1]) || (sa === req[1] && sb === req[0])){
+    if (d2(a.center, b.center) > (a.size + b.size)/2 * 2.8) return {t:'Форма верная — сведите руки ближе', c:'warn'};
+    const fix = {tiger:'Обе руки держите пальцами вверх, не крестом', cross:'Одну руку поверните боком и положите поперёк — крестом',
+      monkey:'Поверните ладони пальцами вверх', boar:'Поверните ладони пальцами вбок'}[seal];
+    return {t:fix || 'Почти — держите ровнее', c:'warn'};
+  }
+  for (const [h, s] of [[a, sa], [b, sb]]){
+    if (s === req[0] || s === req[1]){
+      const need = s === req[0] ? req[1] : req[0];
+      return {t:`Одна рука верно (${SHAPE_LABEL[h.shape]}). Вторая: ${SHAPE_HOW[need]}`, c:'warn'};
+    }
+  }
+  return {t:`Нужно: ${SHAPE_HOW[req[0]]} + ${SHAPE_HOW[req[1]]}`, c:'warn'};
+}
+function updateCoach(){
+  const on = ui.coachTog.checked;
+  ui.coach.style.display = on ? '' : 'none';
+  ui.hint.style.display = on ? 'none' : '';
+  if (!on) return;
+  const {j, seal, idx, n} = nextTarget();
+  const key = `${j.id}|${seal}|${idx}|${n}`;
+  if (key !== coachKey){
+    coachKey = key;
+    ui.cTitle.textContent = j.short || j.ru;
+    ui.cStep.textContent = j.special ? 'жест' : `печать ${idx + 1} из ${n}`;
+    ui.cPic.innerHTML = sealSVG(seal);
+    if (j.special){ ui.cName.textContent = j.gest; ui.cHow.textContent = j.how; }
+    else { const s = SEALS[seal]; ui.cName.innerHTML = `<b>${s.k}</b>${s.ru}`; ui.cHow.textContent = s.how; }
+  }
+  const fb = coachFeedback(j, seal);
+  ui.cFb.textContent = fb.t; ui.cFb.className = fb.c;
+}
+let markTimer = 0;
+function markSealCard(id){
+  ui.sealGrid.querySelectorAll('.seal.hit').forEach(x => x.classList.remove('hit'));
+  const el = ui.sealGrid.querySelector(`[data-id="${id}"]`); if (el) el.classList.add('hit');
+  clearTimeout(markTimer); markTimer = setTimeout(() => el && el.classList.remove('hit'), 900);
+}
+let lastHud = 0;
+function updateHud(now){
+  if (now - lastHud < 120) return; lastHud = now;
+  const s = cand && SEALS[cand];
+  ui.nowKanji.textContent = s ? s.k : '—';
+  ui.nowName.textContent = s ? `${s.ru} (${s.jp})` : 'Нет печати';
+  ui.nowHands.textContent = hands.length
+    ? hands.map((h, i) => `Рука ${i+1}: ${h.shape ? SHAPE_LABEL[h.shape] : '?'}`).join(' · ')
+    : (camOn ? 'Рук не видно' : 'Камера выключена');
+  let hint = sealHint;
+  if (s) hint = cand === chain[chain.length-1] ? `${s.k} ${s.ru} — в цепочке. Следующая печать!` : `${s.k} ${s.ru} — держите…`;
+  if (ras.state === 'active') hint = 'Расенган! Сожмите кулак, чтобы убрать';
+  if (vg.since && vg.armed) hint = 'Держите — раскрывается территория…';
+  if (!camOn) hint = 'Без камеры: нажимайте печати в списке справа';
+  ui.hint.textContent = hint;
+  updateCoach();
+}
+ui.easy.addEventListener('change', () => { chain = []; renderChain(); renderJutsus(); });
+$('#clear').addEventListener('click', () => { chain = []; renderChain(); renderJutsus(); });
+
+const KEYS = {'1':'rat','2':'ox','3':'tiger','4':'hare','5':'dragon','6':'snake','7':'horse','8':'ram','9':'monkey','0':'bird','-':'dog','=':'boar','c':'cross'};
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const id = KEYS[e.key.toLowerCase()];
+  if (id){ audioInit(); addSeal(id, true); }
+  const k = e.key.toLowerCase();
+  if (k === 'v'){ audioInit(); castJutsu('void'); }
+  if (k === 'b'){ audioInit(); lastPunch = null; castJutsu('kokusen'); }
+  if (k === 's'){ audioInit(); addSeal('shrine', true); }
+  if (k === 'p'){ audioInit(); addSeal('purple', true); }
+  if (e.key === 'r'){ audioInit(); if (ras.state === 'active') endRasengan(); else { ras.state = 'active'; ras.born = performance.now(); ras.lostAt = performance.now() + 4000; ras.x = W/2; ras.y = H/2; ras.s = unit()*0.14; castJutsu('rasengan'); } }
+});
+
+/* ---------------- render ---------------- */
+function drawSkeleton(now){
+  for (const h of hands){
+    const p = h.pts;
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,170,90,.75)';
+    ctx.beginPath(); for (const [a,b] of CONN){ ctx.moveTo(p[a].x, p[a].y); ctx.lineTo(p[b].x, p[b].y); } ctx.stroke();
+    ctx.fillStyle = '#fff'; for (const q of p){ ctx.beginPath(); ctx.arc(q.x, q.y, 3, 0, TAU); ctx.fill(); }
+    // label
+    const label = h.shape ? SHAPE_LABEL[h.shape] : '?';
+    let top = Infinity; for (const q of p) top = Math.min(top, q.y);
+    ctx.font = '600 14px Rubik, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    const tw = ctx.measureText(label).width + 16;
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; roundRect(h.center.x - tw/2, top - 34, tw, 24, 12); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(label, h.center.x, top - 15);
+  }
+  // seal hold ring
+  const k = holdProgress(now);
+  if (cand && pairPos && hands.length >= 2 && k > 0){
+    const r = pairPos.sz * 1.5;
+    ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(pairPos.x, pairPos.y, r, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = k >= 1 ? '#6be39a' : '#ff7a1a';
+    ctx.beginPath(); ctx.arc(pairPos.x, pairPos.y, r, -Math.PI/2, -Math.PI/2 + TAU*k); ctx.stroke();
+  }
+}
+function roundRect(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r); ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath(); }
+
+function drawBackdrop(now){
+  // used when there is no camera: dark dojo gradient
+  const g = ctx.createRadialGradient(W/2, H*0.45, 0, W/2, H*0.45, Math.max(W,H)*0.7);
+  g.addColorStop(0, '#2a1c10'); g.addColorStop(1, '#07080c');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,140,60,.07)'; ctx.font = `${unit()*0.5}px "Yuji Syuku", serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('忍', W/2, H/2);
+}
+
+let camOn = false, handLm = null, lastVideoTime = -1, lastFrame = performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
+  const vReady = camOn && video.readyState >= 2;
+  if (vReady){
+    computeCover();
+    if (handLm && video.currentTime !== lastVideoTime){
+      lastVideoTime = video.currentTime;
+      try{ hands = processHands(handLm.detectForVideo(video, now)); }catch(e){ hands = []; }
+      if (effects.some(e => e.needSeg)) runSeg(now); else segReady = false;
+    }
+  } else { computeCover(); }
+
+  // logic
+  const seal = vReady ? classifySeal(hands) : null;
+  curSeal = seal;
+  if (vReady) updateSeal(seal, now);
+  if (vReady) updateRasengan(now);
+  if (vReady) updateGestures(now);
+  if (chain.length && now - lastAddAt > CHAIN_TIMEOUT){ chain = []; renderChain(); renderJutsus(); }
+  for (const e of effects) e.update(dt);
+  effects = effects.filter(e => !e.done);
+  updateParts(dt);
+  shake *= Math.pow(0.04, dt);
+  updateHud(now);
+
+  // draw
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.save();
+  if (shake > 0.5) ctx.translate(rnd(-1,1)*shake, rnd(-1,1)*shake);
+  if (vReady){
+    ctx.save(); ctx.translate(cov.ox + cov.dw, cov.oy); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0, cov.dw, cov.dh); ctx.restore();
+  } else drawBackdrop(now);
+  for (const e of effects) if (e.under) e.under(vReady);
+  drawParts(false);
+  for (const e of effects) e.draw();
+  drawRasengan(now);
+  drawCharges(now);
+  drawParts(true);
+  if (ui.skel.checked && vReady) drawSkeleton(now);
+  ctx.restore();
+}
+
+/* ---------------- boot ---------------- */
+renderGuide(); renderChain(); renderJutsus();
+requestAnimationFrame(loop);
+
+let modelsReady = false;
+async function loadModels(){
+  try{
+    const fs = await FilesetResolver.forVisionTasks(WASM);
+    const mk = delegate => HandLandmarker.createFromOptions(fs, {
+      baseOptions:{modelAssetPath:HAND_MODEL, delegate}, runningMode:'VIDEO', numHands:2,
+      minHandDetectionConfidence:0.5, minHandPresenceConfidence:0.5, minTrackingConfidence:0.5});
+    try{ handLm = await mk('GPU'); }catch(e){ handLm = await mk('CPU'); }
+    modelsReady = true;
+    ui.go.disabled = false; ui.go.textContent = 'Включить камеру';
+    ui.status.textContent = 'Готово. Разрешите доступ к камере.';
+    ImageSegmenter.createFromOptions(fs, {baseOptions:{modelAssetPath:SEG_MODEL, delegate:'GPU'}, runningMode:'VIDEO',
+      outputCategoryMask:false, outputConfidenceMasks:true}).then(s => segmenter = s).catch(() => {});
+  }catch(e){
+    console.error(e);
+    ui.status.textContent = 'Не удалось загрузить распознавание рук. Нужен интернет. Можно играть без камеры.';
+    ui.status.className = 'err'; ui.go.textContent = 'Ошибка загрузки';
+  }
+}
+loadModels();
+
+ui.go.addEventListener('click', async () => {
+  audioInit();
+  ui.go.disabled = true; ui.status.textContent = 'Включаю камеру…'; ui.status.className = '';
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:1280}, height:{ideal:720}}, audio:false});
+    video.srcObject = stream; await video.play();
+    camOn = true; ui.start.style.display = 'none';
+  }catch(e){
+    console.error(e);
+    ui.go.disabled = false;
+    ui.status.className = 'err';
+    ui.status.textContent = e && e.name === 'NotAllowedError'
+      ? 'Доступ к камере запрещён. Разрешите камеру в адресной строке и нажмите ещё раз.'
+      : 'Камера не найдена или занята другой программой.';
+  }
+});
+ui.nocam.addEventListener('click', () => { audioInit(); ui.start.style.display = 'none'; });
+</script>
+</body>
+</html>
